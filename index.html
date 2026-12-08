@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimplexLab — Simplex Method Solver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Faint UEP logo in the background -->
+<div class="watermark" aria-hidden="true"><img src="images/uep-logo.png" alt=""></div>
+
+<header>
+  <nav class="nav">
+    <a class="brand" href="#home">
+      <img src="images/uep-logo.png" alt="UEP logo">
+      <img src="images/cs-logo.png" alt="College of Science logo">
+      <span><b>SimplexLab</b><small>UEP · College of Science</small></span>
+    </a>
+    <div class="tabs" id="tabs">
+      <a href="#home" data-p="home">Home</a>
+      <a href="#solver" data-p="solver">Solver</a>
+      <a href="#modules" data-p="modules">Modules</a>
+      <a href="#reviewer" data-p="reviewer">Reviewer</a>
+      <a href="#team" data-p="team">About Team</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+<!-- ===================== HOME ===================== -->
+<section class="page" id="page-home">
+  <div class="hero">
+    <div>
+      <div class="hero-logos"><img src="images/uep-logo.png" alt="UEP logo"><img src="images/cs-logo.png" alt="College of Science logo"></div>
+      <div class="eyebrow">MS102 · Quantitative Methods</div>
+      <h1>Simplex Method Solver</h1>
+      <p class="lead">Enter a maximization problem. SimplexLab shows every tableau, highlights the pivotal column, pivotal row and pivot, and writes out the complete pivotal elimination in fractions, step by step.</p>
+      <div class="row">
+        <a class="btn gold" href="#solver">Open the Solver →</a>
+        <a class="btn ghost" href="#modules">Read the Modules</a>
+      </div>
+    </div>
+    <div class="mini" aria-hidden="true">
+      <div class="hint" style="font-family:var(--body);margin-bottom:6px">Tableau 1 — maximize z = 8x + 10y</div>
+      <table>
+        <tr><th>B.V</th><th>x</th><th style="background:var(--col)">y <span class="tag in">IN</span></th><th>S<sub>1</sub></th><th>S<sub>2</sub></th><th>RHS</th></tr>
+        <tr><td>S<sub>1</sub></td><td>2</td><td style="background:var(--col)">1</td><td>1</td><td>0</td><td>50</td></tr>
+        <tr style="background:var(--row)"><td>S<sub>2</sub> <span class="tag out">OUT</span></td><td>1</td><td style="background:var(--navy);color:#fff;font-weight:700">2</td><td>0</td><td>1</td><td>70</td></tr>
+        <tr><td><b>z</b></td><td>−8</td><td style="background:var(--col)"><b>−10</b></td><td>0</td><td>0</td><td>0</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">How it works</div>
+    <h2>Structure of the simplex algorithm</h2>
+    <p class="muted">The solver follows the same flow taught in Module 2.</p>
+    <div class="flow">
+      <div class="fbox">Set the initial tableau</div>
+      <div class="farrow">↓</div>
+      <div class="fbox q">Are there negative entries in the z-row?</div>
+      <div class="fsplit">
+        <div><span class="flabel">NO ↓</span><div class="fbox">The indicated solution is optimal</div><div class="fbox stop">Stop</div></div>
+        <div><span class="flabel">YES ↓</span><div class="fbox">Pivotal column = most negative z-row entry</div><div class="farrow">↓</div>
+          <div class="fbox q">Any positive entries in the pivotal column?</div>
+          <div class="fsplit" style="max-width:none">
+            <div><span class="flabel">NO ↓</span><div class="fbox stop bad">No finite optimal solution</div></div>
+            <div><span class="flabel">YES ↓</span><div class="fbox">Pivotal row = smallest ratio</div><div class="farrow">↓</div><div class="fbox">New tableau by pivotal elimination</div><div class="flabel">↺ back to the z-row check</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="card"><h3>Every tableau</h3><p class="muted">B.V, decision variables, slack variables (S₁, S₂, S₃ …), RHS and the z-row, the same layout as the module.</p></div>
+    <div class="card"><h3>Clear highlights</h3><p class="muted"><span class="swatch" style="background:var(--col)"></span>Pivotal column<br><span class="swatch" style="background:var(--row)"></span>Pivotal row<br><span class="swatch" style="background:var(--navy)"></span>Pivot</p></div>
+    <div class="card"><h3>Fractions + graph</h3><p class="muted">Every entry is an exact fraction. Two-variable problems also get a graph with the feasible region and corner points.</p></div>
+  </div>
+</section>
+
+<!-- ===================== SOLVER ===================== -->
+<section class="page" id="page-solver">
+  <div class="eyebrow">Solver</div>
+  <h2>Enter your linear programming problem</h2>
+  <div class="card">
+    <div class="setup">
+      <div class="field"><label>Type</label><span class="pill">Maximize</span></div>
+      <div class="field"><label for="nv">Decision variables</label><select id="nv"></select></div>
+      <div class="field"><label for="nc">Constraints</label><select id="nc"></select></div>
+    </div>
+    <div id="objRow"></div>
+    <div style="font-weight:700;margin:10px 0 2px;color:var(--navy)">Subject to the constraints:</div>
+    <div id="consRows"></div>
+    <div class="eqline"><span class="lab"></span><span id="nonneg" style="font-weight:600"></span></div>
+    <p class="hint">Type whole numbers or fractions such as 3/4. Empty boxes count as 0. Two variables use x and y; three or more use x₁, x₂, x₃ …</p>
+    <div class="row">
+      <button class="btn gold" id="solveBtn">Solve ▸</button>
+      <button class="btn ghost" id="clearBtn">Clear</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <span class="hint">Examples:</span>
+      <button class="btn ghost small" data-ex="0">Module 2 example</button>
+      <button class="btn ghost small" data-ex="1">Steel problem</button>
+      <button class="btn ghost small" data-ex="2">Burger (fractions)</button>
+      <button class="btn ghost small" data-ex="3">3 variables</button>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="resultsWrap" style="display:none">
+    <h2 style="margin-top:26px">Solution</h2>
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--col)"></span><b>Pivotal column</b> (entering variable)</span>
+      <span><span class="swatch" style="background:var(--row)"></span><b>Pivotal row</b> (exiting variable)</span>
+      <span><span class="swatch" style="background:var(--navy)"></span><b>Pivot</b></span>
+    </div>
+    <div id="results"></div>
+  </div>
+</section>
+
+<!-- ===================== MODULES ===================== -->
+<section class="page" id="page-modules">
+  <div class="eyebrow">Modules · MS102 Quantitative Methods</div>
+  <h2>Course modules</h2>
+  <div class="toc">
+    <a href="#m1" data-jump>Module 1 · Linear Programming</a>
+    <a href="#m2" data-jump>Module 2 · Simplex Method</a>
+    <a href="#mpractice" data-jump>Practice problems</a>
+  </div>
+
+  <!-- MODULE 1 -->
+  <div class="card" id="m1">
+    <div class="mod-head"><span class="mod-num">MODULE 1</span><h2 style="margin:0">Linear Programming</h2></div>
+    <h3>Overview</h3>
+    <p>Quantitative methods are used in decision-making in many industries, including transportation and supply chain management. This module covers mathematical techniques, particularly <b>linear programming</b>: the formulation and solution of optimization problems using mathematical models and algorithms. Within its constraints (money, energy, people, machines, time, space and others), it either increases profit or output, or reduces cost or consumption. This topic focuses on the mathematical formulation, graphic analysis and solution of linear programming problems.</p>
+    <h3>Learning outcomes</h3>
+    <p>After working on this module, you will be able to:</p>
+    <ol>
+      <li>define linear programming;</li>
+      <li>formulate linear programming problem;</li>
+      <li>formulate mathematical model of linear programming problems;</li>
+      <li>determine an optimal solution for each linear programming problem by graphical method.</li>
+    </ol>
+    <h3>Introduction to Linear Programming</h3>
+    <p>Optimization is a part of our everyday lives. We all have limited resources and time, and we all want to make the most of them.</p>
+    <p><b>Linear programming (LP)</b> is one of the most basic methods of optimization. One example is the <b>diet problem</b>: choosing the cheapest food combination that still meets the requirements of a diet. Another is <b>space allocation</b>, such as the study of Frimpong and Owusu on distributing classroom space among courses with different numbers of students so that space is used optimally.</p>
+    <p>With linear programming, business processes become more efficient, room space and storage are used well, and cost is minimized without lowering product quality.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.1 Linear Inequalities in Two Variables</h3>
+    <div class="box def"><b>Definition.</b> A linear inequality in two variables is a statement in the form Ax + By &gt; C, Ax + By &lt; C, Ax + By ≥ C, or Ax + By ≤ C where A and B are not both 0.<br><br>The solution of a linear inequality in two variables is an ordered pair (x, y) where x is the first component and y is the second component. The statement is true when the values of x and y satisfy the inequality.</div>
+
+    <h4>Example 1 · Inequality in Two Variables</h4>
+    <ol>
+      <li>Is (2, 3) a solution to the inequality 2x + 5y &gt; 3?</li>
+      <li>Is (4, 2) a solution to the inequality 3x − 2y &lt; 4?</li>
+      <li>Is (5, 1) a solution to the inequality 9x + 7y ≤ 5?</li>
+      <li>Is (7, 2) a solution to the inequality 4x − 3y ≥ 6?</li>
+    </ol>
+    <p><b>Solution</b></p>
+    <p>1. Given (2, 3), x = 2 and y = 3. Substitute into 2x + 5y &gt; 3.</p>
+    <div class="math">2x + 5y &gt; 3<br>2(2) + 5(3) &gt; 3<br>4 + 15 &gt; 3<br>19 &gt; 3</div>
+    <p>Since the statement is true, (2, 3) <b>is a solution</b> to 2x + 5y &gt; 3.</p>
+    <p>2. Given (4, 2), x = 4 and y = 2. Substitute into 3x − 2y &lt; 4.</p>
+    <div class="math">3x − 2y &lt; 4<br>3(4) − 2(2) &lt; 4<br>12 − 4 &lt; 4<br>8 &lt; 4</div>
+    <p>Since the statement is false, (4, 2) <b>is not a solution</b> to 3x − 2y &lt; 4.</p>
+    <p>3. Given (5, 1), x = 5 and y = 1. Substitute into 9x + 7y ≤ 5. Note that ≤ means either &lt; or =.</p>
+    <div class="math">9x + 7y ≤ 5<br>9(5) + 7(1) ≤ 5<br>45 + 7 ≤ 5<br>52 ≤ 5</div>
+    <p>Since 52 is not less than and not equal to 5, the statement is false. (5, 1) <b>is not a solution</b> to 9x + 7y ≤ 5.</p>
+    <p>4. Given (7, 2), x = 7 and y = 2. Substitute into 4x − 3y ≥ 6. Note that ≥ means either &gt; or =.</p>
+    <div class="math">4x − 3y ≥ 6<br>4(7) − 3(2) ≥ 6<br>28 − 6 ≥ 6<br>22 ≥ 6</div>
+    <p>Since 22 is greater than 6, the statement is true. (7, 2) <b>is a solution</b> to 4x − 3y ≥ 6.</p>
+  </div>
+
+  <div class="card">
+    <h3>Graphing Linear Inequality in Two Variables</h3>
+    <ol class="numsteps">
+      <li>Write the inequality into linear equation. Then graph the linear equation.</li>
+      <li>Find the x and y intercepts of the equation. Let x equal to zero or let y equal to zero.</li>
+      <li>Test the inequality by selecting a point that is not on the line.</li>
+      <li>Plot the intercept points. Then connect the two points.</li>
+      <li>Shade the region on the side of the boundary line that satisfies the inequality.</li>
+    </ol>
+    <p class="hint" style="margin-top:10px">In the graphs: a <b>dashed line</b> is not included (&gt; or &lt;); a <b>solid line</b> is included (≥ or ≤). The shaded part is the solution.</p>
+
+    <h4 style="margin-top:16px">Example 2 · Graph the following linear inequalities</h4>
+    <p>1. y &gt; x + 2 &nbsp;&nbsp; 2. y &gt; 2x + 3 &nbsp;&nbsp; 3. y ≥ −3x + 6 &nbsp;&nbsp; 4. x ≥ −4</p>
+
+    <div class="exgrid">
+      <div>
+        <p><b>1) y &gt; x + 2</b></p>
+        <div class="math">Step 1: Consider y = x + 2<br>Step 2: Let x = 0: y = 0 + 2 = 2, thus (0, 2)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Let y = 0: 0 = x + 2, x = −2, thus (−2, 0)<br>Step 3: Test (0, 0): 0 &gt; 0 + 2 → 0 &gt; 2 (false)</div>
+        <p>(0, 0) does not satisfy the inequality, so the shaded region does not contain (0, 0). The line y = x + 2 is not included.</p>
+      </div>
+      <div class="ig" data-g="e2a"></div>
+    </div>
+
+    <div class="exgrid">
+      <div>
+        <p><b>2) y &gt; 2x + 3</b></p>
+        <div class="math">Step 1: Consider y = 2x + 3<br>Step 2: Let x = 0: y = 2(0) + 3 = 3, thus (0, 3)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Let y = 0: 0 = 2x + 3, x = −3/2, thus (−3/2, 0)<br>Step 3: Test (0, 0): 0 &gt; 2(0) + 3 → 0 &gt; 3 (false)</div>
+        <p>(0, 0) does not satisfy the inequality, so the shaded region does not contain (0, 0). The line y = 2x + 3 is not included.</p>
+      </div>
+      <div class="ig" data-g="e2b"></div>
+    </div>
+
+    <div class="exgrid">
+      <div>
+        <p><b>3) y ≥ −3x + 6</b></p>
+        <div class="math">Step 1: Consider y = −3x + 6<br>Step 2: Let x = 0: y = −3(0) + 6 = 6, thus (0, 6)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Let y = 0: 0 = −3x + 6, 3x = 6, x = 2, thus (2, 0)<br>Step 3: Test (0, 0): 0 ≥ −3(0) + 6 → 0 ≥ 6 (false)</div>
+        <p>(0, 0) does not satisfy the inequality, so the shaded region does not contain (0, 0). The line y = −3x + 6 is included.</p>
+      </div>
+      <div class="ig" data-g="e2c"></div>
+    </div>
+
+    <div class="exgrid">
+      <div>
+        <p><b>4) x ≥ −4</b></p>
+        <div class="math">Consider x = −4. The value of y varies while x = −4,<br>so the graph is a vertical line.</div>
+        <p>The graph of x ≥ −4 is the shaded region, including the line x = −4.</p>
+      </div>
+      <div class="ig" data-g="e2d"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>System of Linear Inequalities in Two Variables</h3>
+    <p>A system of linear inequalities is composed of two or more linear inequalities. To solve it, graph the inequalities together on the same rectangular coordinate system, following the same procedure as before. The solution set is the shaded region common to the given inequalities.</p>
+
+    <h4>Example 3 · Solve the system of inequalities by graphing</h4>
+    <div class="exgrid">
+      <div>
+        <p><b>1) 4x + y ≥ 8 and x ≤ 3</b></p>
+        <div class="math">Consider 4x + y = 8 and x = 3.<br>Let x = 0: 4(0) + y = 8, y = 8, thus (0, 8)<br>Let y = 0: 4x + 0 = 8, x = 2, thus (2, 0)</div>
+        <p>The solution set is the points on and inside the shaded region common to 4x + y ≥ 8 and x ≤ 3.</p>
+        <p>Check with (5/2, 4), inside the region. Since 5/2 is less than 3, it satisfies x ≤ 3. Then:</p>
+        <div class="math">4x + y ≥ 8<br>4(5/2) + 4 ≥ 8<br>10 + 4 ≥ 8<br>14 ≥ 8</div>
+        <p>Since the statement is true, (5/2, 4) is a solution of the system.</p>
+      </div>
+      <div class="ig" data-g="e3a"></div>
+    </div>
+
+    <div class="exgrid">
+      <div>
+        <p><b>2) 3x + 2y ≤ 3 and 4x + 5y ≥ 4</b></p>
+        <div class="math">3x + 2y = 3: &nbsp;Let x = 0: 2y = 3, y = 3/2, thus (0, 3/2)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Let y = 0: 3x = 3, x = 1, thus (1, 0)<br>4x + 5y = 4: &nbsp;Let x = 0: 5y = 4, y = 4/5, thus (0, 4/5)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Let y = 0: 4x = 4, x = 1, thus (1, 0)</div>
+        <p>The solution set is the points on and inside the shaded region common to 3x + 2y ≤ 3 and 4x + 5y ≥ 4.</p>
+        <p>Check with (−1, 2), inside the region:</p>
+        <div class="math">a) 3x + 2y ≤ 3 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b) 4x + 5y ≥ 4<br>&nbsp;&nbsp;&nbsp;3(−1) + 2(2) ≤ 3 &nbsp;&nbsp;&nbsp;4(−1) + 5(2) ≥ 4<br>&nbsp;&nbsp;&nbsp;−3 + 4 ≤ 3 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;−4 + 10 ≥ 4<br>&nbsp;&nbsp;&nbsp;1 ≤ 3 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6 ≥ 4</div>
+        <p>Since statements a) and b) are true, (−1, 2) is a solution of the system.</p>
+      </div>
+      <div class="ig" data-g="e3b"></div>
+    </div>
+
+    <div class="box"><b>3.2 Self-Assessment Activity 1.</b> Graph each system of inequalities and give at least two solution points.
+      <ol style="margin:8px 0 0">
+        <li>2x + y &lt; 5 and x &gt; 1</li>
+        <li>x + y &gt; 5 and x − y &lt; 3</li>
+        <li>3x + y ≥ 9 and y ≤ 6</li>
+      </ol>
+    </div>
+    <p>In linear programming, the linear function to be optimized is called the <b>objective function</b>, and the limitations given as a system of inequalities are the <b>constraints</b>.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.3 Mathematical Formulation of Linear Programming Model</h3>
+    <div class="terms">
+      <div class="term"><b>a. Objective Function</b><span>The goal of either maximizing profit or minimizing cost, in the form of a linear function.</span></div>
+      <div class="term"><b>b. Decision variables</b><span>The controllable factors or quantities. For at most two quantities, use x and y; for more than two, use x₁, x₂ … xₙ and y₁, y₂ … yₙ.</span></div>
+      <div class="term"><b>c. Constraints / Restrictions</b><span>The limitations such as time, space and money. The decision variables in the objective function must be the same as in the constraints.</span></div>
+    </div>
+    <p style="margin-top:12px">General formulation: find x₁, x₂ … xₙ which optimize the linear function</p>
+    <div class="math">z = c₁x₁ + c₂x₂ + … + cₙxₙ<br>subject to the constraints<br>a₁₁x₁ + a₁₂x₂ + … + a₁ₙxₙ (≤ = ≥) b₁<br>a₂₁x₁ + a₂₂x₂ + … + a₂ₙxₙ (≤ = ≥) b₂<br>&nbsp;&nbsp;⋮<br>aₘ₁x₁ + aₘ₂x₂ + … + aₘₙxₙ (≤ = ≥) bₘ</div>
+    <p class="hint">where all aᵢⱼ, bᵢ and cⱼ are constants and xⱼ are variables.</p>
+    <h4>Procedure in Formulating Linear Programming Model</h4>
+    <ol class="numsteps">
+      <li>Write down the decision variables of the problem.</li>
+      <li>Formulate the objective function to be optimized (maximized or minimized) as a linear function of the decision variables.</li>
+      <li>Formulate the constraints based on the problem.</li>
+      <li>Add the statement of non-negativity of the decision variables.</li>
+    </ol>
+
+    <h4 style="margin-top:16px">Example 4 · Determine the mathematical model of the given LP problems</h4>
+    <p><b>1. (Product-Mix Problem)</b> A company makes two types of soaps: bath soap and laundry soap. Bath soap costs $3 and takes 3 hours to produce; laundry soap costs $2 and takes 4 hours. The factory has $200 and 100 hours this week. If each bath soap sells for $6 and each laundry soap sells for $4, how many of each product should be produced to maximize the profit?</p>
+    <div class="math">Step 1: Let x be the number of bath soaps<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Let y be the number of laundry soaps<br>Step 2: z = 6x + 4y<br>Step 3: Cost: 3x + 2y ≤ 200<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Time: 3x + 4y ≤ 100<br>Step 4: x ≥ 0, y ≥ 0</div>
+    <p><b>Linear Programming Model:</b> Find x and y that will maximize</p>
+    <div class="math">Max z = 6x + 4y<br>subject to the constraints<br>&nbsp;&nbsp;3x + 2y ≤ 200<br>&nbsp;&nbsp;3x + 4y ≤ 100<br>&nbsp;&nbsp;x ≥ 0, y ≥ 0</div>
+    <button class="btn small" data-load="soap">Solve this in the Solver ▸</button>
+
+    <p style="margin-top:18px"><b>2. (Diet Problem)</b> Lylia is trying to decide on the lowest-cost diet that provides enough proteins, fats and carbohydrates. Three foods are available: fish, fruit and bread. She needs at least 40 grams of protein, 36 grams of fat and 25 grams of carbohydrate per week.</p>
+    <div class="scroll"><table class="simple" style="max-width:520px">
+      <tr><th></th><th>Protein</th><th>Fat</th><th>Carbohydrate</th><th>Price/kg</th></tr>
+      <tr><td>Fish</td><td>26</td><td>20</td><td>13</td><td>80</td></tr>
+      <tr><td>Fruit</td><td>18</td><td>10</td><td>30</td><td>50</td></tr>
+      <tr><td>Bread</td><td>20</td><td>7</td><td>12</td><td>60</td></tr>
+    </table></div>
+    <div class="math">Step 1: Let x₁ = kilos of fish, x₂ = kilos of fruit, x₃ = kilos of bread<br>Step 2: z = 80x₁ + 50x₂ + 60x₃<br>Step 3: Protein: 26x₁ + 18x₂ + 20x₃ ≥ 40<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Fat: &nbsp;&nbsp;&nbsp;&nbsp;20x₁ + 10x₂ + 7x₃ ≥ 36<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Carbs: &nbsp;&nbsp;13x₁ + 30x₂ + 12x₃ ≥ 25<br>Step 4: x₁, x₂, x₃ ≥ 0</div>
+    <p><b>Linear Programming Model:</b> Find x₁, x₂ and x₃ that will minimize the cost (in pesos)</p>
+    <div class="math">Min z = 80x₁ + 50x₂ + 60x₃<br>subject to the constraints<br>&nbsp;&nbsp;26x₁ + 18x₂ + 20x₃ ≥ 40<br>&nbsp;&nbsp;20x₁ + 10x₂ + 7x₃ ≥ 36<br>&nbsp;&nbsp;13x₁ + 30x₂ + 12x₃ ≥ 25<br>&nbsp;&nbsp;x₁, x₂, x₃ ≥ 0</div>
+  </div>
+
+  <div class="card">
+    <h3>3.4 Corner Principle</h3>
+    <div class="box def"><b>Definition.</b> Let f(x, y) = ax + by + c be an objective function subject to constraints on two variables x and y. If the constraints form a system of linear inequalities, the maximum and minimum values of f, if there are any, can be found by:<br>1. graphing the system of inequalities and locating the vertices (the points of intersection); and<br>2. finding the value of the objective function f at each vertex.<br>The maximum and minimum values of f are the largest and the smallest values obtained from step 2, respectively.</div>
+    <p class="hint">Note: f(x, y) is used in place of z; both represent the objective function.</p>
+    <div class="terms" style="margin-bottom:14px">
+      <div class="term"><b>Feasible region</b><span>The area that satisfies all the constraints, where all the constraints overlap.</span></div>
+      <div class="term"><b>Bounded by constraints</b><span>The feasible region is defined by the lines representing the constraints.</span></div>
+      <div class="term"><b>Satisfies all constraints</b><span>Every point within the feasible region meets all the constraints.</span></div>
+      <div class="term"><b>Optimal solution</b><span>Lies within the feasible region, often at a vertex or corner point.</span></div>
+    </div>
+    <h4>Example 4 (Corner Principle) · Find the maximum value by graphing</h4>
+    <div class="math">Max f(x, y) = 3x + 4y<br>subject to the constraints<br>&nbsp;&nbsp;2x − 3y ≤ 5<br>&nbsp;&nbsp;4x + y ≤ 3<br>&nbsp;&nbsp;x, y ≥ 0</div>
+    <div class="math">2x − 3y = 5: &nbsp;Let x = 0: −3y = 5, y = −5/3, thus (0, −5/3)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Let y = 0: 2x = 5, x = 5/2, thus (5/2, 0)<br>4x + y = 3: &nbsp;&nbsp;Let x = 0: y = 3, thus (0, 3)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Let y = 0: 4x = 3, x = 3/4, thus (3/4, 0)</div>
+    <p>The region shaded by all the constraints is the <b>feasible region</b>. By the corner principle, the maximum value of f is at one of its vertices.</p>
+    <div id="m1graph"></div>
+    <p style="margin-top:10px">The maximum value of f is <b>12</b> at point <b>(0, 3)</b>. So x must be 0 and y must be 3 to maximize f(x, y) = 3x + 4y.</p>
+    <div class="box"><b>Self-Assessment Activity 3.</b> Find the maximum and minimum values of the objective function in Example 4 nos. 1 and 2, respectively.</div>
+    <p class="hint" style="margin:0"><b>References:</b> Nocon et al., <i>Essential Mathematics for the Modern World</i>; Hoppin, <i>Operations Research and Management Information Science</i>; H. Lyeme et al., <i>Introduction to Operations Research: Theory and Applications</i>.</p>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="card" id="m2">
+    <div class="mod-head"><span class="mod-num">MODULE 2</span><h2 style="margin:0">Simplex Method</h2></div>
+    <p>Module 1 used the graphical method, which only works for two variables. The <b>simplex method</b> is an algorithm, based on the fundamental theorem of linear programming, that finds the optimal solution of a linear system of constraints with a linear objective function, for any number of variables.</p>
+    <h3>Learning outcomes</h3>
+    <ol>
+      <li>Define linear programming.</li>
+      <li>Demonstrate the simplex algorithm.</li>
+      <li>Solve linear programming problems by the simplex method.</li>
+      <li>Determine the optimal solution of each problem by the simplex method.</li>
+    </ol>
+    <h3>Standard form of an LPP</h3>
+    <ol class="numsteps">
+      <li>All constraints are written as equations by adding slack (or surplus and/or artificial) variables.</li>
+      <li>The right-hand side of each constraint is non-negative. If not, multiply both sides by −1.</li>
+      <li>The objective function is of the maximization type.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>2.1 Key terms</h3>
+    <div class="terms">
+      <div class="term"><b>Objective function</b><span>The quantity to maximize or minimize. It must be linear.</span></div>
+      <div class="term"><b>Constraints</b><span>Linear inequalities that limit the values of the variables.</span></div>
+      <div class="term"><b>Decision variables</b><span>The quantities to decide. x and y for two variables; x₁, x₂, …, xₙ for more.</span></div>
+      <div class="term"><b>Slack variable (S₁, S₂, …)</b><span>The unused resource. Added to a "≤" constraint to make it an equation; zero coefficient in the objective.</span></div>
+      <div class="term"><b>Surplus variable (S)</b><span>The amount above a requirement. Subtracted from a "≥" constraint.</span></div>
+      <div class="term"><b>Artificial variable (R)</b><span>Added to "=" and "≥" constraints to get a starting solution; must be eliminated.</span></div>
+      <div class="term"><b>Pivotal column</b><span>The column with the most negative entry in the z-row (entering variable).</span></div>
+      <div class="term"><b>Pivotal row</b><span>The row with the smallest positive ratio of RHS ÷ pivotal-column entry (exiting variable).</span></div>
+      <div class="term"><b>Pivot</b><span>The intersection of the pivotal column and pivotal row.</span></div>
+      <div class="term"><b>Pivotal elimination</b><span>Multiply the pivotal row by 1/k (k = pivot), then subtract to make the rest of the column 0.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2.2 Worked example</h3>
+    <p>Using the simplex method, find x and y that maximize <b>z = 8x + 10y</b> subject to 2x + y ≤ 50, x + 2y ≤ 70, x, y ≥ 0.</p>
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--col)"></span><b>Pivotal column</b></span>
+      <span><span class="swatch" style="background:var(--row)"></span><b>Pivotal row</b></span>
+      <span><span class="swatch" style="background:var(--navy)"></span><b>Pivot</b></span>
+    </div>
+    <div id="m2example"></div>
+  </div>
+
+  <div class="card" id="mpractice">
+    <h3>Practice problems (from class slides and the Module 1 worksheet)</h3>
+    <p class="muted">Maximization problems have a "Solve" button. Minimization problems are for formulation practice only.</p>
+    <div class="probs" id="probs"></div>
+  </div>
+</section>
+
+<!-- ===================== REVIEWER ===================== -->
+<section class="page" id="page-reviewer">
+  <div class="eyebrow">Reviewer</div>
+  <h2>Simplex Method reviewer</h2>
+  <div class="toc">
+    <a href="#rv-steps" data-jump>Steps</a><a href="#rv-elim" data-jump>Pivotal elimination</a>
+    <a href="#rv-cases" data-jump>Special cases</a><a href="#rv-cards" data-jump>Flashcards</a>
+  </div>
+
+  <div class="card" id="rv-steps">
+    <h3>Steps of the simplex method (maximization)</h3>
+    <ol class="numsteps">
+      <li><b>Standard form.</b> Write z − c₁x − c₂y = 0, and add a slack variable (S₁, S₂, S₃, …) to every "≤" constraint.</li>
+      <li><b>Initial tableau.</b> Columns: B.V, the variables, RHS. Rows: one per constraint (slack variables are the first basic variables), then the z-row.</li>
+      <li><b>Optimality check.</b> If the z-row has no negative entries, the solution is optimal. Stop.</li>
+      <li><b>Pivotal column.</b> Choose the most negative entry in the z-row. Its variable enters.</li>
+      <li><b>Pivotal row.</b> Divide each RHS by the positive entry of the pivotal column. The smallest ratio is the pivotal row. Its variable exits. If no entry is positive, there is no finite optimal solution.</li>
+      <li><b>Pivot.</b> The number where the pivotal column and pivotal row meet.</li>
+      <li><b>Pivotal elimination.</b> Multiply the pivotal row by 1/k, then compute every other row (including z).</li>
+      <li><b>New tableau.</b> Replace the exiting variable with the entering variable in B.V. Repeat from step 3.</li>
+      <li><b>Read the answer.</b> Basic variables equal their RHS; non-basic variables are 0. z is the RHS of the z-row. Check by substitution.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="rv-elim">
+    <h3>Pivotal elimination formulas</h3>
+    <div class="formula">Pivotal row: &nbsp;new entry = old entry × (1/k)<br>Other rows: &nbsp;new entry = old entry − (new pivotal-row entry)(row's entry in pivotal column)</div>
+    <p style="margin-top:12px">Always compute the pivotal row first, because the other rows use its new values. Do this for every entry in the row, including RHS. After elimination, the pivotal column has 1 in the pivotal row and 0 everywhere else, including the z-row.</p>
+    <p class="muted" style="margin:0">Example (Tableau 1 → 2, pivot k = 2): S₂-row: 70 × (1/2) = 35. S₁-row: 50 − (35)(1) = 15. z-row: 0 − (35)(−10) = 350.</p>
+  </div>
+
+  <div class="card" id="rv-cases">
+    <h3>Special cases</h3>
+    <div class="cases">
+      <div class="term"><b>No finite optimal solution (unbounded)</b><span>The pivotal column has no positive entries, so no ratio can be computed. z can increase forever.</span></div>
+      <div class="term"><b>Alternative optimal solutions</b><span>In the final tableau, a non-basic variable has 0 in the z-row. Another solution gives the same z.</span></div>
+      <div class="term"><b>Tie in the pivotal column</b><span>Two z-row entries are equally negative. Either can be chosen; the solver picks the leftmost.</span></div>
+      <div class="term"><b>Tie in the ratio test (degeneracy)</b><span>Two rows have the same smallest ratio. Either can be chosen; the solver picks the top one.</span></div>
+    </div>
+  </div>
+
+  <div class="card" id="rv-cards">
+    <h3>Flashcards: tap a card to flip</h3>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<!-- ===================== ABOUT TEAM ===================== -->
+<section class="page" id="page-team">
+  <div class="eyebrow">About Team</div>
+  <h2>The group behind SimplexLab</h2>
+  <p class="muted" style="max-width:66ch">A web app for MS102 Quantitative Methods that solves linear programming problems with the simplex method and explains every step, from the initial tableau to the optimal solution.</p>
+  <div class="team" id="teamGrid"></div>
+  <div class="card teacher" id="teacherCard" style="margin-top:22px"></div>
+</section>
+</main>
+
+<footer>
+  <img src="images/uep-logo.png" alt=""><img src="images/cs-logo.png" alt=""><br>
+  University of Eastern Philippines · College of Science<br>MS102 Quantitative Methods · SimplexLab
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
